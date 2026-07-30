@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+<div id="container">
+    <div class="navbar">
+        <h1>智能学习辅助系统</h1>
+        <a herf="#">退出登录</a>
+    </div>
+    <form class="search-form" action="/search" method="post">
+        <label for="name">姓名:</label>
+        <input type="text" id="name" placeholder="请输入名字" v-model="searchForm.name">
+        <label for="gender">性别:</label>
+        <select id="gender" name="gender" v-model="searchForm.gender">
+            <option value=""></option>
+            <option value="1">男</option>
+            <option value="2">女</option>
+        </select>
+        <label for="position">职位:</label>
+        <select id="position" name="position" v-model="searchForm.job">
+            <option value=""></option>
+            <option value="1">班主任</option>
+            <option value="2">讲师</option>
+            <option value="3">学工主管</option>
+            <option value="4">教研师</option>
+            <option value="5">咨询师</option>
+        </select>
+        <button type="button" @click="search">查询</button>
+        <button type="button" @click="clear">清空</button>
+    </form>
+    <table>
+        <thead>
+            <tr>
+                <th>姓名</th>
+                <th>性别</th>
+                <th>头像</th>
+                <th>职位</th>
+                <th>入职日期</th>
+                <th>最后操作时间</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr v-for="(item,index) in empList" :key="item.id">
+                <td>{{item.name}}</td>
+                <td>{{item.gender}}</td>
+                <td><image class="avatar" :src="item.image" :alt="item.name"></td>
+                <td>
+                    <span v-if="item.job==1">班主任</span>
+                    <span v-else-if="item.job=2">讲师</span>
+                    <span v-else-if="item.job=3">学工主管</span>
+                    <span v-else-if="item.job=4">教研师</span>
+                    <span v-else-if="item.job=5">咨询师</span>
+                </td>
+                <td>{{item.entrydata}}</td>
+                <td>{{item.updatetime}}</td>
+                <td class="action-buttons">
+                    <button type="button">编辑</button>
+                    <button type="button">删除</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<script src="./axios.js"></script>
+<script type="module">
+import { createApp } from 'https://unpkg.com/vue@3/dist/vue.esm-browser.js'
+  createApp({
+    data() {
+      return {
+        empList:[],
+        searchForm:{
+            name:'',
+            gender:'',
+            job:''
+        },
+      }
+    },
+    methods:{
+        async search(){
+            let result=await axios.get(`https://web-server.itheima.net/emps/list?name=${this.searchForm.name}&gender=${this.searchForm.gender}&job=${this.searchForm.job}`)
+            this.empList=result.data.data
+        },
+        clear()
+        {
+            this.searchForm = {name:'',gender:'',job:''}  
+            this.search()
+        },
+    },
+    mounted()
+    {
+        this.search()
+    }
+  }).mount('#container')
+</script>
+</body>
+</html>
+
